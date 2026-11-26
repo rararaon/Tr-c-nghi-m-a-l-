@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trắc Nghiệm Địa Lý Tự Nhiên Đại Cương - Chương 1 & 2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Lexend', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-600 text-white p-2 rounded-lg font-bold text-lg">
+          <i class="fa-solid fa-earth-americas"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-800 text-base md:text-lg leading-tight">Trắc Nghiệm Nhìn Hình Đoán Địa Hình</h1>
+          <p class="text-xs text-slate-500">Địa lý tự nhiên đại cương - Chương 1 & 2</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <!-- Storage Status Indicator -->
+        <span id="sync-status" class="hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
+          <i class="fa-solid fa-cloud-arrow-up"></i> <span id="sync-text">Lưu tự động</span>
+        </span>
+        <!-- User Profile / Auth Button -->
+        <div id="auth-container">
+          <button id="btn-login" onclick="loginWithGoogle()" class="text-xs font-semibold bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 transition flex items-center gap-1.5">
+            <i class="fa-brands fa-google"></i> Đăng nhập
+          </button>
+          <div id="user-info" class="hidden flex items-center gap-2">
+            <img id="user-avatar" class="w-8 h-8 rounded-full border border-emerald-500" src="" alt="Avatar">
+            <button onclick="logoutFirebase()" class="text-xs text-slate-500 hover:text-red-600 font-medium" title="Đăng xuất"><i class="fa-solid fa-right-from-bracket"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: WELCOME SCREEN -->
+  <div id="welcome-screen" class="max-w-4xl mx-auto my-auto p-4 w-full">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8 text-center space-y-6">
+      <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+        <i class="fa-solid fa-mountain-sun"></i>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Bộ 40 Câu Trắc Nghiệm Thực Tế Địa Hình</h2>
+        <p class="text-slate-600 mt-2 text-sm max-w-2xl mx-auto">
+          Ứng dụng thiết kế theo nguyên lý tâm lý học nhận thức tích hợp cơ chế <span class="font-semibold text-emerald-700">Metacognitive Monitoring</span> (Tự giám sát nhận thức). Hãy quan sát sơ đồ/hình ảnh trực quan và xác định dạng địa hình cùng cơ chế kiến tạo tương ứng.
+        </p>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="text-emerald-600 font-bold mb-1"><i class="fa-solid fa-list-check"></i> 40 Câu</div>
+          <div class="text-xs text-slate-500">Chuẩn giáo trình Chương 1-2</div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="text-amber-500 font-bold mb-1"><i class="fa-solid fa-bookmark"></i> Đánh dấu</div>
+          <div class="text-xs text-slate-500">Ghi nhớ câu cần xem lại</div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="text-blue-500 font-bold mb-1"><i class="fa-solid fa-floppy-disk"></i> Đồng bộ</div>
+          <div class="text-xs text-slate-500">Firebase & LocalStorage</div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="text-purple-500 font-bold mb-1"><i class="fa-solid fa-brain"></i> Phân tích</div>
+          <div class="text-xs text-slate-500">Giải thích tâm lý & khoa học</div>
+        </div>
+      </div>
+
+      <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="btn-start-new" onclick="startNewQuiz()" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-lg shadow-emerald-600/30">
+          <i class="fa-solid fa-play mr-2"></i> Bắt đầu làm bài
+        </button>
+        <button id="btn-resume" onclick="resumeQuiz()" class="hidden w-full sm:w-auto px-6 py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition">
+          <i class="fa-solid fa-rotate-right mr-2"></i> Tiếp tục bài cũ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: QUIZ WORKSPACE -->
+  <div id="quiz-screen" class="hidden max-w-7xl mx-auto p-4 w-full flex-1 flex flex-col lg:flex-row gap-6">
+    
+    <!-- LEFT: QUESTION AREA -->
+    <div class="flex-1 flex flex-col space-y-4">
+      
+      <!-- QUIZ HEADER STATS -->
+      <div class="bg-white rounded-xl p-4 border border-slate-200 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-4">
+          <span class="text-sm font-semibold text-slate-700">Câu hỏi <span id="current-q-num" class="text-emerald-600 font-bold text-lg">01</span>/40</span>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium"><i class="fa-regular fa-clock"></i> <span id="timer">00:00</span></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-flag" onclick="toggleFlag()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border flex items-center gap-1.5 border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100">
+            <i class="fa-regular fa-flag" id="flag-icon"></i> Đánh dấu xem lại
+          </button>
+          <button onclick="confirmExit()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i class="fa-solid fa-house"></i> Thoát
+          </button>
+        </div>
+      </div>
+
+      <!-- QUESTION CONTAINER -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm flex-1 flex flex-col justify-between">
+        
+        <div>
+          <!-- QUESTION TEXT -->
+          <h3 id="question-text" class="text-base md:text-lg font-bold text-slate-800 mb-4">
+            <!-- Dynamic Question -->
+          </h3>
+
+          <!-- LANDFORM IMAGE / SVG ILLUSTRATION -->
+          <div class="w-full bg-slate-900 rounded-xl overflow-hidden mb-6 p-4 flex items-center justify-center min-h-[220px] max-h-[320px] shadow-inner relative border border-slate-800">
+            <div id="image-container" class="w-full h-full flex items-center justify-center">
+              <!-- SVG graphic dynamically injected -->
+            </div>
+          </div>
+
+          <!-- OPTIONS LIST -->
+          <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Dynamic Options -->
+          </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BUTTONS -->
+        <div class="pt-6 border-t border-slate-100 mt-6 flex justify-between items-center">
+          <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 rounded-xl text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> Câu trước
+          </button>
+
+          <div class="flex gap-2">
+            <button onclick="confirmReset()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-sm transition">
+              <i class="fa-solid fa-rotate-left"></i> Làm lại
+            </button>
+            <button onclick="confirmSubmit()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition shadow-md shadow-emerald-600/20">
+              <i class="fa-solid fa-paper-plane"></i> Nộp bài
+            </button>
+          </div>
+
+          <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-sm transition flex items-center gap-2">
+            Câu tiếp theo <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: QUESTION PALETTE SIDEBAR -->
+    <div class="w-full lg:w-80 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col h-fit">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="font-bold text-slate-800 text-sm">Danh sách câu hỏi (40)</h4>
+        <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-2 py-1 rounded">
+          <span id="answered-count">0</span>/40 đã làm
+        </span>
+      </div>
+
+      <!-- PALETTE COLOR LEGEND -->
+      <div class="grid grid-cols-2 gap-2 mb-4 text-[11px] font-medium text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span> Chưa làm</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Đã chọn</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> Đánh dấu</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600"></span> Đang xem</div>
+      </div>
+
+      <!-- GRID OF NUMBERS 1 TO 40 -->
+      <div id="question-grid" class="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
+        <!-- 40 buttons dynamically generated -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCREEN 3: RESULT & REVIEW SCREEN -->
+  <div id="result-screen" class="hidden max-w-4xl mx-auto p-4 w-full my-6">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xl text-center space-y-6">
+      
+      <!-- RESULT SCORE HEADER -->
+      <div class="max-w-md mx-auto space-y-3">
+        <div class="w-24 h-24 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-4xl font-extrabold shadow-inner border-4 border-emerald-200">
+          <span id="score-text">0.0</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">Kết Quả Bài Làm</h2>
+        <p id="psychology-feedback" class="text-slate-600 text-sm leading-relaxed font-medium bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+          <!-- Dynamic feedback from Psychology Lecturer perspective -->
+        </p>
+      </div>
+
+      <!-- SCORE DETAILS GRID -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Số câu đúng</div>
+          <div id="correct-count-text" class="text-lg font-bold text-emerald-600">0/40</div>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Thời gian làm</div>
+          <div id="time-taken-text" class="text-lg font-bold text-slate-700">00:00</div>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="text-xs text-slate-500">Tỷ lệ chính xác</div>
+          <div id="accuracy-text" class="text-lg font-bold text-blue-600">0%</div>
+        </div>
+      </div>
+
+      <!-- REVIEW SECTION -->
+      <div class="text-left pt-6 border-t border-slate-200">
+        <h3 class="font-bold text-slate-800 text-lg mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-emerald-600"></i> Xem lại chi tiết 40 câu hỏi & Giải thích
+        </h3>
+        <div id="review-container" class="space-y-6">
+          <!-- 40 Questions detailed review dynamically populated -->
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-slate-200 flex justify-center gap-4">
+        <button onclick="resetQuizState()" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-lg shadow-emerald-600/30">
+          <i class="fa-solid fa-rotate-right mr-2"></i> Làm lại bài kiểm tra
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMATION DIALOG -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4 text-center shadow-2xl">
+      <div id="modal-icon" class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="modal-title" class="font-bold text-slate-800 text-lg">Xác nhận nộp bài</h3>
+      <p id="modal-message" class="text-slate-600 text-sm">Bạn còn 5 câu chưa trả lời. Bạn có chắc chắn muốn nộp bài?</p>
+      <div class="flex gap-3 pt-2">
+        <button id="modal-cancel" onclick="closeModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">Hủy</button>
+        <button id="modal-confirm" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN JAVASCRIPT APP CODE -->
+  <script>
+    /* ==========================================================================
+       1. CẤU HÌNH FIREBASE (DÁN MÃ FIREBASE CONSOLE CỦA BẠN VÀO ĐÂY)
+       ========================================================================== */
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY_HERE",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Firebase Initialization & LocalStorage Fallback Handler
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useFirebase = false;
+
+    try {
+      if (firebaseConfig.apiKey !== "YOUR_API_KEY_HERE") {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        useFirebase = true;
+        console.log("Firebase Connected Successfully.");
+      } else {
+        console.warn("Firebase config keys are placeholder. System defaulting to LocalStorage mode.");
+      }
+    } catch (err) {
+      console.warn("Firebase Init Error:", err, "Defaulting to LocalStorage mode.");
+      useFirebase = false;
+    }
+
+    /* ==========================================================================
+       2. NGUỒN DỮ LIỆU 40 CÂU HỎI NHÌN HÌNH ĐOÁN ĐỊA HÌNH (CHUẨN CHƯƠNG 1 & 2)
+       ========================================================================== */
+    const quizData = [
+      {
+        id: 1,
+        title: "Quan sát sơ đồ trắc diện ngang sông. Đây là dạng thung lũng sông đặc trưng cho giai đoạn phát triển nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 20 L180 170 L200 170 L220 170 L400 20" fill="none" stroke="#e2e8f0" stroke-width="8"/><path d="M0 20 L180 170 L220 170 L400 20 L400 200 L0 200 Z" fill="#334155"/><path d="M175 160 Q200 150 225 160 L220 180 L180 180 Z" fill="#38bdf8"/><text x="200" y="70" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="18">Thung lũng hình chữ V</text></svg>`,
+        options: [
+          "Thượng lưu (Giai đoạn Trẻ) - Xâm thực dọc đào sâu chiếm ưu thế",
+          "Trung lưu (Giai đoạn Trưởng thành) - Xâm thực ngang mở rộng",
+          "Hạ lưu (Giai đoạn Già) - Bồi tụ lắng đọng chiếm ưu thế",
+          "Vùng cửa sông - Tác động mài mòn của triều cường"
+        ],
+        correct: 0,
+        explanation: "Thung lũng hình chữ V có sườn dốc, lòng hẹp, không có bãi bồi, đặc trưng cho thượng lưu sông nơi dòng chảy có độ dốc lớn và xâm thực khoét sâu (đào sâu) diễn ra mạnh mẽ."
+      },
+      {
+        id: 2,
+        title: "Hình ảnh địa hình hình chữ U đáy rộng sườn dốc dưới đây được tạo thành bởi tác nhân chính nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M10 20 C80 160, 120 180, 200 180 C280 180, 320 160, 390 20 L390 200 L10 200 Z" fill="#334155"/><path d="M10 20 C80 160, 120 180, 200 180 C280 180, 320 160, 390 20" fill="none" stroke="#94a3b8" stroke-width="6"/><text x="200" y="110" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="16">Thung lũng Băng hà (Máng Băng)</text></svg>`,
+        options: [
+          "Sự xâm thực đào sâu của dòng chảy dốc",
+          "Tác động đào xới và bào mòn của băng hà sơn địa",
+          "Sự đứt gãy sụt lún của nội lực kiến tạo",
+          "Quá trình phong hóa hóa học ở đới khô hạn"
+        ],
+        correct: 1,
+        explanation: "Thung lũng hình chữ U (băng đấu/máng băng) được bào mòn và mở rộng đáy bởi khối băng hà di chuyển chậm qua hàng nghìn năm, cắt phẳng lòng thung lũng."
+      },
+      {
+        id: 3,
+        title: "Hình ảnh hồ nước hình bán nguyệt tách biệt bên cạnh dòng sông chính đại diện cho dạng địa hình nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 100 Q100 20, 160 100 T300 100" fill="none" stroke="#0284c7" stroke-width="24"/><path d="M120 120 C100 180, 220 180, 200 120 C180 100, 140 100, 120 120 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/><text x="160" y="155" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">Hồ móng ngựa</text></svg>`,
+        options: [
+          "Hồ miệng núi lửa (Caldera)",
+          "Hồ sụt nổ Karst ngầm",
+          "Hồ móng ngựa (Vết tích khúc uốn sông bị cắt qua)",
+          "Hồ đầm phá ven biển (Lagoon)"
+        ],
+        correct: 2,
+        explanation: "Hồ móng ngựa hình thành ở trung và hạ lưu sông khi dòng chảy uốn khúc xói lở bờ lõm mạnh đến mức cắt thẳng qua eo đất khúc uốn, bỏ lại đoạn uốn cũ thành hồ tĩnh nước."
+      },
+      {
+        id: 4,
+        title: "Dạng địa hình sườn dốc đứng nhô lên khỏi cánh đồng phẳng như hình dưới đại diện cho giai đoạn Karst nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#1e293b"/><path d="M0 170 L400 170" stroke="#22c55e" stroke-width="12"/><path d="M60 170 L80 50 L110 40 L130 170 Z" fill="#64748b"/><path d="M230 170 L250 30 L290 35 L310 170 Z" fill="#64748b"/><text x="270" y="100" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Tháp Karst (Tower Karst)</text></svg>`,
+        options: [
+          "Giai đoạn 1: Sơ khai ăn mòn caren bề mặt",
+          "Giai đoạn 2: Phát triển karst ngầm tạo lũng",
+          "Giai đoạn 3: Sụp đổ trần hang tạo cánh đồng",
+          "Giai đoạn 4: Tàn dư (Các núi sót dạng tháp, nón rải rác)"
+        ],
+        correct: 3,
+        explanation: "Trong vùng nhiệt đới ẩm, giai đoạn tàn dư của chu kỳ Karst để lại các khối núi sót dạng tháp/nón cô lập (như Ninh Bình, Hạ Long) trên cánh đồng vôi đã bị bào mòn gần như toàn bộ."
+      },
+      {
+        id: 5,
+        title: "Sơ đồ thể hiện đá bị rãnh ăn mòn sắc nhọn chăng lưới trên bề mặt đá vôi gọi là dạng địa hình gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0f172a"/><path d="M50 160 L90 60 L110 160 L150 40 L180 160 L230 50 L270 160" fill="none" stroke="#cbd5e1" stroke-width="6"/><text x="200" y="110" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="16">Địa hình Caren (Đá tai mèo)</text></svg>`,
+        options: [
+          "Caren (Đá tai mèo bề mặt)",
+          "Thạch nhũ hang động",
+          "Bậc thềm sông",
+          "Vách đứt gãy kiến tạo"
+        ],
+        correct: 0,
+        explanation: "Caren (đá tai mèo) là các rãnh ăn mòn nhỏ, sắc nhọn hình thành ở giai đoạn Karst sơ khai khi nước mưa hòa tan khí CO2 chảy tràn và ăn mòn bề mặt đá vôi lộ thiên."
+      },
+      {
+        id: 6,
+        title: "Sơ đồ lớp đất đá nghiêng tạo thành sườn dốc đứng một bên và sườn thoải một bên gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M20 160 L200 60 L240 160 Z" fill="#475569" stroke="#94a3b8" stroke-width="3"/><path d="M20 160 L200 60" stroke="#38bdf8" stroke-width="5"/><text x="110" y="90" fill="#38bdf8" font-size="12">Sườn thoải (Dip slope)</text><text x="240" y="110" fill="#ef4444" font-size="12">Sườn dốc (Scarp)</text><text x="200" y="180" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="15">Nếp uốn Cuesta</text></svg>`,
+        options: [
+          "Nếp uốn Cuesta (Đơn nghiêng bất đối xứng)",
+          "Thung lũng nếp uốn đứng",
+          "Tam giác đứt gãy",
+          "Nón quạt bồi tụ"
+        ],
+        correct: 0,
+        explanation: "Cuesta là dạng địa hình đồi/núi hình thành trên cấu trúc đá đơn nghiêng, trong đó sườn thoải trùng với mặt lớp đá và sườn dốc ngắn cắt qua các lớp đá."
+      },
+      {
+        id: 7,
+        title: "Hình ảnh dải đất dạng quạt xoè rộng ở chân núi nơi dòng sông chảy ra vùng bình nguyên là dạng địa hình gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M180 0 L220 0 L220 60 L180 60 Z" fill="#0284c7"/><path d="M200 60 L50 190 L350 190 Z" fill="#d97706" opacity="0.8"/><text x="200" y="140" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">Nón quạt bồi tụ (Alluvial Fan)</text></svg>`,
+        options: [
+          "Châu thổ sông (Delta)",
+          "Nón quạt bồi tụ (Alluvial Fan)",
+          "Đê tự nhiên (Natural Levee)",
+          "Cồn cát lưỡi liềm"
+        ],
+        correct: 1,
+        explanation: "Nón quạt bồi tụ hình thành tại chân núi khi lòng sông thoát khỏi hẻm núi hẹp ra vùng đồng bằng, vận tốc dòng chảy giảm đột ngột khiến phù sa thô lắng đọng xòe ra như hình chiếc quạt."
+      },
+      {
+        id: 8,
+        title: "Dạng địa hình cồn cát hình lưỡi liềm có hai sừng hướng theo chiều gió thổi ở vùng khô hạn là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M100 150 C 150 40, 250 40, 300 150 C 240 100, 160 100, 100 150 Z" fill="#f59e0b"/><path d="M20 100 L80 100" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/><text x="200" y="120" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Cồn cát Barchan</text></svg>`,
+        options: [
+          "Cồn cát Barchan (Lưỡi liềm)",
+          "Cồn cát dải (Seif)",
+          "Nấm đá gió mài",
+          "Sa mạc đá (Hamada)"
+        ],
+        correct: 0,
+        explanation: "Cồn cát Barchan là dạng bồi tụ gió điển hình ở hoang mạc, có hình lưỡi liềm với sườn đón gió thoải, sườn khuất gió dốc và hai sừng nhọn chỉ theo chiều gió thổi."
+      },
+      {
+        id: 9,
+        title: "Sơ đồ lòng sông rộng có các dải đất bồi tụ ở hai bên bờ sông dâng cao hơn mặt đồng bằng xung quanh khi có lũ gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 120 L100 120 L130 80 L160 140 L240 140 L270 80 L300 120 L400 120" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M160 140 L240 140" stroke="#38bdf8" stroke-width="12"/><text x="130" y="70" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="12">Đê tự nhiên</text><text x="270" y="70" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="12">Đê tự nhiên</text></svg>`,
+        options: [
+          "Bậc thềm sông",
+          "Đê tự nhiên (Natural Levee)",
+          "Khúc uốn sông",
+          "Vách bờ lở"
+        ],
+        correct: 1,
+        explanation: "Đê tự nhiên là hai dải bồi tụ cao nằm song song dọc bờ sông, hình thành do phù sa thô tự lắng đọng ngay sát lòng sông mỗi khi nước lũ tràn bờ."
+      },
+      {
+        id: 10,
+        title: "Địa hình đá bị gió mài mòn tạo thành hình dáng phần trên to phần chân nhỏ như cây nấm gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M140 60 C140 20, 260 20, 260 60 C260 90, 220 90, 210 160 L190 160 C180 90, 140 90, 140 60 Z" fill="#d97706"/><text x="200" y="55" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Nấm đá (Mushroom Rock)</text></svg>`,
+        options: [
+          "Nấm đá (Yardang / Mushroom Rock)",
+          "Tháp Karst",
+          "Cột đá bờ biển (Sea Stack)",
+          "Núi sót xâm thực"
+        ],
+        correct: 0,
+        explanation: "Nấm đá hình thành ở vùng hoang mạc do bão cát di chuyển sát mặt đất (dưới 1m) chứa nhiều hạt cát cứng thực hiện quá trình chà xát mài mòn phần chân đá mạnh hơn phần đỉnh."
+      },
+      {
+        id: 11,
+        title: "Hình ảnh lớp vỏ Trái Đất bị nén ép ngang làm các tầng đá uốn thành dải sóng nhô lên (địa nếp uốn) gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M10 120 Q60 40, 110 120 T210 120 T310 120 T390 120" fill="none" stroke="#38bdf8" stroke-width="8"/><path d="M10 140 Q60 60, 110 140 T210 140 T310 140 T390 140" fill="none" stroke="#f59e0b" stroke-width="8"/><text x="110" y="60" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="12">Nếp uốn dương (Anticline)</text></svg>`,
+        options: [
+          "Đứt gãy nghịch",
+          "Nếp uốn địa chất (Anticline - Nếp uốn lồi)",
+          "Vách địa hào",
+          "Bậc thềm đứt gãy"
+        ],
+        correct: 1,
+        explanation: "Dưới tác động của lực nén ép ngang nội lực, các dải đá dẻo bị uốn cong thành các nếp uốn lồi (anticline - nếp uốn dương) và nếp uốn lõm (syncline)."
+      },
+      {
+        id: 12,
+        title: "Hình ảnh khối đá bị đứt gãy xô lệch dịch chuyển đứng tạo thành vách dốc thẳng đứng gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M20 80 L180 80 L180 180 L20 180 Z" fill="#475569"/><path d="M190 120 L360 120 L360 180 L190 180 Z" fill="#334155"/><line x1="185" y1="40" x2="185" y2="180" stroke="#ef4444" stroke-width="4" stroke-dasharray="6"/><text x="200" y="60" text-anchor="middle" fill="#ef4444" font-weight="bold" font-size="14">Vách Đứt Gãy (Fault Scarp)</text></svg>`,
+        options: [
+          "Nếp uốn đơn nghiêng",
+          "Vách đứt gãy kiến tạo (Fault Scarp)",
+          "Sườn bóc mòn",
+          "Thềm mài mòn"
+        ],
+        correct: 1,
+        explanation: "Vách đứt gãy hình thành khi vận động kiến tạo vượt quá giới hạn độ bền của đá gây gãy vỡ và dịch chuyển tương đối giữa hai khối đá theo chiều thẳng đứng."
+      },
+      {
+        id: 13,
+        title: "Địa hình vùng tam giác bồi tụ nơi sông chảy ra gặp biển với nhiều nhánh sông chẻ quạt gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 0 L400 0 L400 200 L0 200 Z" fill="#0284c7"/><path d="M0 100 L150 100 L300 20 L300 180 Z" fill="#15803d"/><text x="220" y="105" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">Châu thổ sông (Delta)</text></svg>`,
+        options: [
+          "Châu thổ sông (Delta)",
+          "Nón quạt bồi tụ",
+          "Vịnh biển ngập mặn",
+          "Đầm phá (Lagoon)"
+        ],
+        correct: 0,
+        explanation: "Châu thổ sông hình thành tại hạ lưu nơi sông đổ vào biển hay hồ, vận tốc dòng chảy triệt tiêu làm vật liệu phù sa mịn tích tụ mở rộng mặt đất ra phía biển."
+      },
+      {
+        id: 14,
+        title: "Hình ảnh các thạch nhũ rủ từ trần hang xuống và măng đá mọc từ sàn hang lên trong khối đá vôi là dạng gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0f172a"/><path d="M100 0 L110 70 L120 0 M200 0 L215 90 L230 0" stroke="#cbd5e1" stroke-width="4" fill="#cbd5e1"/><path d="M105 200 L110 140 L115 200 M210 200 L215 120 L220 200" stroke="#cbd5e1" stroke-width="4" fill="#cbd5e1"/><text x="200" y="110" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Thạch nhũ & Măng đá Hang động</text></svg>`,
+        options: [
+          "Địa hình Karst ngầm kết tủa",
+          "Phong hóa vật lý xâm nhập",
+          "Bồi tụ phù sa ngầm",
+          "Nếp uốn kiến tạo"
+        ],
+        correct: 0,
+        explanation: "Thạch nhũ và măng đá là sản phẩm của quá trình lắng đọng kết tủa hóa học CaCO3 khi dung dịch nước vôi ngầm nhỏ giọt và mất bớt khí CO2 trong không gian hang động."
+      },
+      {
+        id: 15,
+        title: "Dạng vách đá thẳng đứng bờ biển kèm theo bàn mài mòn nằm phẳng sát mặt nước do sóng tạo nên là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 20 L160 20 L160 140 L400 140 L400 200 L0 200 Z" fill="#334155"/><path d="M160 140 L400 140" stroke="#38bdf8" stroke-width="12"/><text x="90" y="80" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Vách biển lở</text><text x="270" y="170" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="12">Nền mài mòn sóng</text></svg>`,
+        options: [
+          "Vách biển lở & Bệ mài mòn (Wave-cut platform)",
+          "Bãi cát bồi tụ",
+          "Đê biển tự nhiên",
+          "Rạn san hô ven bờ"
+        ],
+        correct: 0,
+        explanation: "Sóng biển vỗ vào chân vách đá tạo ra hốc khoét sóng, khi hốc quá sâu trần vách sụp đổ tạo thành vách biển lở lùi dần vào đất liền và để lại bệ mài mòn sát mực nước."
+      },
+      {
+        id: 16,
+        title: "Hình ảnh cột đá đứng cô lập giữa biển tách ra từ vách đá mũi đất gọi là dạng địa hình gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0284c7"/><path d="M0 40 L120 40 L120 200 L0 200 Z" fill="#475569"/><path d="M220 70 L260 70 L260 200 L220 200 Z" fill="#475569"/><text x="240" y="50" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">Cột đá bờ biển (Sea Stack)</text></svg>`,
+        options: [
+          "Cột đá bờ biển (Sea Stack / Tàn dư xâm thực sóng)",
+          "Tháp vôi Karst",
+          "Nấm đá sa mạc",
+          "Miệng núi lửa kiệt"
+        ],
+        correct: 0,
+        explanation: "Sea Stack (cột đá bờ biển) là kết quả xâm thực của sóng biển: vòm đá bờ biển bị sóng đánh sập trần, để lại cột đá đơn độc đứng trơ trơ giữa biển."
+      },
+      {
+        id: 17,
+        title: "Sơ đồ trắc diện ngang lòng sông dạng các bậc nối tiếp nhau từ cao xuống lòng sông hiện tại gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 40 L80 40 L80 80 L160 80 L160 120 L240 120 L240 160 L400 160" fill="none" stroke="#e2e8f0" stroke-width="6"/><path d="M240 160 L320 160 L320 180 L240 180 Z" fill="#38bdf8"/><text x="120" y="65" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="12">Bậc thềm sông</text></svg>`,
+        options: [
+          "Bậc thềm sông (River Terrace)",
+          "Thung lũng V-shaped",
+          "Nếp uốn Cuesta",
+          "Đê tự nhiên"
+        ],
+        correct: 0,
+        explanation: "Bậc thềm sông là vết tích đáy thung lũng sông cũ bị biến thành bậc địa hình cao hơn lòng sông hiện tại do vận động nâng lên của tân kiến tạo làm mực cơ sở hạ thấp, sông lại tiếp tục xói sâu."
+      },
+      {
+        id: 18,
+        title: "Địa hình nón núi có lỗ hổng ở đỉnh và dung nham phun trào bao quanh gọi là dạng địa hình gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M40 180 L170 50 L200 80 L230 50 L360 180 Z" fill="#7f1d1d"/><circle cx="200" cy="50" r="15" fill="#ef4444"/><text x="200" y="130" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="15">Núi lửa nón & Miệng núi lửa</text></svg>`,
+        options: [
+          "Núi lửa hình nón & Miệng núi lửa (Stratovolcano)",
+          "Tháp Karst",
+          "Băng đấu sơn địa",
+          "Nếp uốn lồi"
+        ],
+        correct: 0,
+        explanation: "Núi lửa hình nón được cấu tạo từ các lớp dung nham và tro bụi magma phun trào từ lòng Trái Đất qua miệng núi lửa (Crater/Caldera) ở đỉnh."
+      },
+      {
+        id: 19,
+        title: "Hình ảnh hồ nước nằm trong lòng chảo đỉnh núi tròn kín đại diện cho loại hồ nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M20 180 L120 70 L280 70 L380 180 Z" fill="#334155"/><ellipse cx="200" cy="80" rx="70" ry="20" fill="#0284c7"/><text x="200" y="130" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Hồ Miệng Núi Lửa (Caldera Lake)</text></svg>`,
+        options: [
+          "Hồ móng ngựa",
+          "Hồ miệng núi lửa (Caldera Lake)",
+          "Hồ đầm phá",
+          "Hồ Karst ngập nước"
+        ],
+        correct: 1,
+        explanation: "Hồ miệng núi lửa hình thành khi miệng núi lửa đã ngừng hoạt động bị sụt lún hoặc tích đọng nước mưa tạo thành hồ nước sâu có hình dạng lòng chảo trĩnh tròn."
+      },
+      {
+        id: 20,
+        title: "Dạng địa hình vùng trũng rộng lớn ở núi đá vôi có dòng suối xuất hiện rồi lại chui mất vào lòng đất là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#1e293b"/><path d="M0 160 L150 160 L180 190 L220 190 L250 160 L400 160" stroke="#22c55e" stroke-width="8"/><path d="M50 160 L180 160 L190 195" stroke="#38bdf8" stroke-width="6" fill="none"/><text x="200" y="100" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="15">Cánh đồng Karst (Polje)</text></svg>`,
+        options: [
+          "Cánh đồng Karst (Polje)",
+          "Thung lũng sông trẻ",
+          "Bãi bồi phù sa",
+          "Đầm lầy ven biển"
+        ],
+        correct: 0,
+        explanation: "Polje (cánh đồng Karst) là vùng trũng Karst quy mô rộng lớn bọc bởi núi vôi dốc, bề mặt phủ phù sa mịn, đặc trưng bởi sự thiếu vắng dòng chảy mặt liên tục (sông mất hút xuống hang ngầm)."
+      },
+      {
+        id: 21,
+        title: "Thung lũng dạng hốc hình lòng chảo đúp nằm ở sườn núi cao nơi tích tụ tuyết đóng đóng băng gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M20 30 L80 150 C 140 170, 220 170, 260 130 L380 30 L380 200 L20 200 Z" fill="#334155"/><ellipse cx="170" cy="140" rx="60" ry="15" fill="#e2e8f0"/><text x="170" y="100" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">Băng đấu (Cirque)</text></svg>`,
+        options: [
+          "Băng đấu (Cirque - Hốc băng hà)",
+          "Lũng Karst",
+          "Hồ móng ngựa",
+          "Hẻm vực Canyon"
+        ],
+        correct: 0,
+        explanation: "Băng đấu (Cirque) là hốc lõm dạng bán nguyệt lòng chảo nằm dưới đỉnh núi cao, được tạo nên bởi sự đào xới, nén ép và bóc mòn của khối tuyết băng tích tụ."
+      },
+      {
+        id: 22,
+        title: "Địa hình đồi tích tụ bùn đá vụn thô do băng hà di chuyển đẩy về phía trước và hai bên gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0f172a"/><path d="M50 160 Q100 80, 150 160 Q200 100, 250 160 Q300 90, 350 160" fill="#64748b" stroke="#94a3b8" stroke-width="3"/><text x="200" y="60" text-anchor="middle" fill="#e2e8f0" font-weight="bold" font-size="15">Địa hình Băng tích (Moraine)</text></svg>`,
+        options: [
+          "Địa hình Băng tích (Moraine)",
+          "Nón quạt phù sa",
+          "Cồn cát sa mạc",
+          "Đê tự nhiên"
+        ],
+        correct: 0,
+        explanation: "Moraine (Băng tích) là dải đồi/gờ gồm các hỗn hợp vật liệu không chọn lọc (từ đất mịn đến khối đá tảng) do băng hà cào xới, chở đi và bồi tụ lại khi băng tan."
+      },
+      {
+        id: 23,
+        title: "Hình ảnh dòng nước phun vọt mạnh ra từ khe nứt hốc núi đá vôi được gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#1e293b"/><path d="M0 0 L180 0 L180 200 L0 200 Z" fill="#475569"/><path d="M180 140 Q240 100, 300 150 L400 160" stroke="#38bdf8" stroke-width="8" fill="none"/><text x="280" y="80" text-anchor="middle" fill="#38bdf8" font-weight="bold" font-size="14">Suối Karst (Vauclusian Spring)</text></svg>`,
+        options: [
+          "Suối Karst ngầm (Vauclusian Spring)",
+          "Mạch nước ngầm thường",
+          "Thác nước sông trẻ",
+          "Triều cường cửa sông"
+        ],
+        correct: 0,
+        explanation: "Suối Karst là nơi hệ thống sông ngầm trong lòng khối núi đá vôi chảy thoát ra ngoài bề mặt với lưu lượng lớn và áp lực mạnh tại chân núi."
+      },
+      {
+        id: 24,
+        title: "Hình ảnh bờ sông bên lõm bị sạt lở đứng và bờ bên lồi được bồi tụ bãi cát thấp đại diện cho dạng nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 50 C150 50, 150 150, 400 150" fill="none" stroke="#0284c7" stroke-width="40"/><text x="100" y="30" fill="#ef4444" font-weight="bold" font-size="12">Bờ lõm: Xâm thực sạt lở</text><text x="250" y="180" fill="#22c55e" font-weight="bold" font-size="12">Bờ lồi: Bồi tụ bãi cát</text></svg>`,
+        options: [
+          "Khúc uốn sông (Meander - Bờ lõm lở, bờ lồi bồi)",
+          "Thung lũng V-shaped",
+          "Hẻm vực hẹp",
+          "Châu thổ sông"
+        ],
+        correct: 0,
+        explanation: "Ở trung lưu sông, lực ly tâm khiến dòng chảy xiết đâm vào bờ lõm gây xâm thực sạt lở sườn dốc, trong khi bờ lồi nước chảy chậm hơn tạo điều kiện bồi tụ bãi cát bồi."
+      },
+      {
+        id: 25,
+        title: "Dạng hẻm núi có vách đá vôi xám dốc đứng kẹp giữa dòng sông nhỏ hẹp chảy xiết ở đáy gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 0 L170 0 L180 180 L0 180 Z" fill="#334155"/><path d="M230 0 L400 0 L400 180 L220 180 Z" fill="#334155"/><path d="M180 180 L220 180 L220 200 L180 200 Z" fill="#38bdf8"/><text x="200" y="90" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="15">Hẻm Vực (Canyon / Gorge)</text></svg>`,
+        options: [
+          "Hẻm vực / Ca-ny-on (Canyon / Gorge)",
+          "Thung lũng sông uốn khúc",
+          "Cánh đồng Karst",
+          "Đê sông tự nhiên"
+        ],
+        correct: 0,
+        explanation: "Hẻm vực (Canyon/Gorge) hình thành khi dòng sông chảy qua vùng đá cứng (như đá vôi, đá hoa) với cường độ xâm thực đào sâu cắt dọc cực mạnh, tạo sườn vách đá gần như thẳng đứng."
+      },
+      {
+        id: 26,
+        title: "Sơ đồ dải cát hẹp kéo dài song song với bờ biển vây kín một vùng nước biển bên trong tạo thành dạng gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0284c7"/><path d="M0 0 L150 0 L150 200 L0 200 Z" fill="#15803d"/><path d="M220 0 L240 0 L240 200 L220 200 Z" fill="#f59e0b"/><text x="185" y="100" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Đầm phá (Lagoon)</text></svg>`,
+        options: [
+          "Đầm phá ven biển (Coastal Lagoon)",
+          "Châu thổ sông",
+          "Vách biển lở",
+          "Bệ mài mòn"
+        ],
+        correct: 0,
+        explanation: "Đầm phá ven biển là vùng nước nông ven bờ được ngăn cách bớt khỏi biển mở bởi dải cát bồi tụ (Spit/Barrier island) do sóng và dòng ven bờ tích tụ."
+      },
+      {
+        id: 27,
+        title: "Dạng núi có vòm tròn thoải, bị phong hóa lâu đời xói mòn thấp xuống đại diện cho vùng núi nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M10 180 C 100 60, 300 60, 390 180 Z" fill="#475569"/><text x="200" y="130" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="15">Núi Già Bóc Mòn (Old Mountains)</text></svg>`,
+        options: [
+          "Núi trẻ dốc nhọn",
+          "Núi già bị ngoại lực bóc mòn lâu đời",
+          "Núi lửa nón trẻ",
+          "Tháp Karst nhiệt đới"
+        ],
+        correct: 1,
+        explanation: "Núi già trải qua thời gian địa chất hàng chục đến hàng trăm triệu năm chịu tác động san bằng của ngoại lực (phong hóa, bóc mòn) nên có đỉnh tròn, sườn thoải, độ cao tuyệt đối thấp."
+      },
+      {
+        id: 28,
+        title: "Dạng núi có đỉnh nhọn sắc, sườn dốc đứng, nhiều hẻm sâu đại diện cho loại núi nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M10 180 L100 30 L180 120 L270 20 L390 180 Z" fill="#1e293b"/><text x="270" y="60" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="13">Đỉnh nhọn sườn dốc</text><text x="200" y="150" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="15">Núi Trẻ Kiến Tạo (Young Mountains)</text></svg>`,
+        options: [
+          "Núi trẻ do vận động kiến tạo nâng lên mạnh",
+          "Núi già bóc mòn san bằng",
+          "Đồi bát úp phù sa",
+          "Cồn cát sa mạc"
+        ],
+        correct: 0,
+        explanation: "Núi trẻ được tạo nên bởi các vận động tân kiến tạo nâng lên gần đây (mạnh hơn tốc độ bóc mòn san bằng), hình thành đỉnh nhọn, sườn rất dốc và thung lũng hẹp sâu."
+      },
+      {
+        id: 29,
+        title: "Hình ảnh hố sụt hình phễu tròn trên mặt đất vùng đá vôi do trần hang ngầm bị sụp đổ gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#1e293b"/><path d="M0 60 L140 60 L180 140 L220 140 L260 60 L400 60 L400 200 L0 200 Z" fill="#475569"/><text x="200" y="110" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Phễu / Lũng Karst (Doline)</text></svg>`,
+        options: [
+          "Phễu Karst / Lũng Karst (Doline / Sinkhole)",
+          "Miệng núi lửa kiệt",
+          "Hồ móng ngựa",
+          "Băng đấu"
+        ],
+        correct: 0,
+        explanation: "Doline (Phễu Karst/Hố sụt) là hố trũng hình phễu hay đĩa hình thành do sự ăn mòn hòa tan đá vôi bề mặt hoặc do trần hang động ngầm bên dưới bị sụp đổ."
+      },
+      {
+        id: 30,
+        title: "Sơ đồ dải đất nhô ra biển gồm mái vòm đá bị sóng khoét thủng hai bên tạo thành cầu đá tự nhiên gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0284c7"/><path d="M60 40 L340 40 L340 200 L260 200 L260 120 C 260 90, 140 90, 140 120 L140 200 L60 200 Z" fill="#334155"/><text x="200" y="70" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Cổng đá bờ biển (Sea Arch)</text></svg>`,
+        options: [
+          "Cổng đá / Vòm đá bờ biển (Sea Arch)",
+          "Cột đá bờ biển",
+          "Vách biển lở",
+          "Cầu ngầm Karst"
+        ],
+        correct: 0,
+        explanation: "Sea Arch (Cổng/Vòm đá bờ biển) hình thành khi sóng biển khoét sâu vào hai bên đối diện của một mũi đất đá, nối liền hai hốc sóng tạo thành vòm cổng xuyên qua đá."
+      },
+      {
+        id: 31,
+        title: "Hình ảnh rãnh xói nông nhỏ chăng lưới trên bề mặt sườn dốc sau trận mưa rào do dòng chảy tràn là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 20 L400 180 L400 200 L0 200 Z" fill="#475569"/><path d="M60 50 L100 150 M120 70 L170 170 M220 110 L280 190" stroke="#ef4444" stroke-width="3"/><text x="200" y="70" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Rãnh xói nông (Rill Erosion)</text></svg>`,
+        options: [
+          "Rãnh xói nông (Rill Erosion do dòng chảy tràn)",
+          "Caren đá vôi",
+          "Bậc thềm sông",
+          "Vách đứt gãy"
+        ],
+        correct: 0,
+        explanation: "Rãnh xói nông hình thành trên sườn đất dốc khi nước mưa không thấm hết tập trung thành các dòng chảy tràn tạm thời cuốn trôi đất tạo các rãnh xói song song."
+      },
+      {
+        id: 32,
+        title: "Hình ảnh thung lũng sông nhánh nằm lơ lửng cao hơn thung lũng sông chính ở vùng băng hà gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 40 L160 40 L160 140 L400 140 L400 200 L0 200 Z" fill="#334155"/><path d="M160 140 L160 200" stroke="#38bdf8" stroke-width="8"/><text x="270" y="80" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">Thung lũng treo (Hanging Valley)</text></svg>`,
+        options: [
+          "Thung lũng treo (Hanging Valley)",
+          "Bậc thềm sông",
+          "Hẻm vực Canyon",
+          "Vách đứt gãy"
+        ],
+        correct: 0,
+        explanation: "Thung lũng treo là thung lũng nhánh có đáy nằm cao hơn hẳn đáy thung lũng chính, được tạo ra khi băng hà thung lũng chính bào mòn sâu hơn nhiều so với băng hà thung lũng nhánh."
+      },
+      {
+        id: 33,
+        title: "Dạng địa hình vòm đá vôi bị sụp trần chỉ còn lại một dải đá bắc ngang qua khe vực gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0f172a"/><path d="M0 60 L140 60 L140 200 L0 200 Z" fill="#475569"/><path d="M260 60 L400 60 L400 200 L260 200 Z" fill="#475569"/><path d="M140 60 L260 60 L260 90 L140 90 Z" fill="#475569"/><text x="200" y="140" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Cầu Tự Nhiên Karst</text></svg>`,
+        options: [
+          "Cầu tự nhiên Karst (Natural Karst Bridge)",
+          "Cổng đá bờ biển",
+          "Đê sông tự nhiên",
+          "Vách địa hào"
+        ],
+        correct: 0,
+        explanation: "Cầu tự nhiên Karst là đoạn trần còn sót lại của một hang động ngầm đá vôi sau khi phần lớn các phần trần hang xung quanh đã bị sụp đổ."
+      },
+      {
+        id: 34,
+        title: "Sơ đồ dải đồi cát kéo dài song song nối tiếp nhau theo hướng gió chính ở hoang mạc gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0f172a"/><path d="M40 180 L80 40 L120 180 M180 180 L220 40 L260 180 M300 180 L340 40 L380 180" stroke="#f59e0b" stroke-width="8" fill="none"/><text x="200" y="110" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Cồn cát dải dọc (Seif Dune)</text></svg>`,
+        options: [
+          "Cồn cát dải dọc (Seif / Longitudinal Dune)",
+          "Cồn cát Barchan lưỡi liềm",
+          "Nấm đá",
+          "Bãi đá bóc mòn"
+        ],
+        correct: 0,
+        explanation: "Cồn cát dải (Seif) là những gờ cát kéo dài hàng chục km song song với nhau và song song với hướng gió thổi chính thống trị trong khu vực hoang mạc."
+      },
+      {
+        id: 35,
+        title: "Hình ảnh địa hình mặt sườn núi bị cắt vách có hình các tam giác liên tiếp dọc theo đường đứt gãy là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M20 180 L80 40 L140 180 L200 40 L260 180 L320 40 L380 180 Z" fill="#334155" stroke="#ef4444" stroke-width="3"/><text x="200" y="120" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Tam giác vách đứt gãy (Fault Facets)</text></svg>`,
+        options: [
+          "Tam giác vách đứt gãy (Fault Facets)",
+          "Nếp uốn Cuesta",
+          "Bậc thềm sông",
+          "Vách biển lở"
+        ],
+        correct: 0,
+        explanation: "Fault Facets (vách tam giác đứt gãy) hình thành khi tuyến đứt gãy kiến tạo cắt ngang qua các dải đồi/dãy núi, bị các dòng khe suối xâm thực cắt xẻ thành chuỗi mặt vách dốc hình tam giác."
+      },
+      {
+        id: 36,
+        title: "Hình ảnh trũng sông rộng có bãi bồi phủ phù sa mịn kết hợp dòng chảy êm đềm đại diện cho đoạn sông nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 100 Q200 40, 400 100 L400 200 L0 200 Z" fill="#15803d"/><path d="M0 100 Q200 40, 400 100" fill="none" stroke="#38bdf8" stroke-width="40"/><text x="200" y="160" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="15">Hạ lưu sông (Giai đoạn Già)</text></svg>`,
+        options: [
+          "Hạ lưu sông (Giai đoạn Già - Bồi tụ chiếm ưu thế)",
+          "Thượng lưu sông (Giai đoạn Trẻ)",
+          "Trung lưu (Giai đoạn Trưởng thành)",
+          "Hẻm vực Canyon"
+        ],
+        correct: 0,
+        explanation: "Hạ lưu sông có độ dốc trắc diện dọc không đáng kể, dòng chảy yếu làm cho quá trình bồi tụ phù sa chiếm ưu thế tuyệt đối tạo nên thung lũng U rộng lớn và các bãi bồi phẳng."
+      },
+      {
+        id: 37,
+        title: "Hình ảnh thác nước đổ từ bậc đá cứng xuống vùng đá mềm hơn phía dưới khoét thành lòng chảo chân thác gọi là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 40 L160 40 L160 160 L400 160 L400 200 L0 200 Z" fill="#334155"/><path d="M0 40 L160 40 L160 170 L400 170" stroke="#38bdf8" stroke-width="12" fill="none"/><text x="270" y="120" text-anchor="middle" fill="#fbbf24" font-weight="bold" font-size="14">Nồi khổng lồ / Hồ chân thác</text></svg>`,
+        options: [
+          "Thác nước & Nồi khổng lồ chân thác (Plunge Pool)",
+          "Hồ móng ngựa",
+          "Bậc thềm sông",
+          "Phễu Karst"
+        ],
+        correct: 0,
+        explanation: "Thác nước xuất hiện khi lòng sông chảy qua tiếp giáp giữa đá cứng và đá mềm; dòng nước đổ từ trên cao xuống xáy cuội sỏi xoáy tròn đào thành hố sâu gọi là 'nồi khổng lồ' (plunge pool)."
+      },
+      {
+        id: 38,
+        title: "Dạng địa hình vùng đá vôi bị nứt nẻ ăn mòn tạo thành các phễu Karst kề nhau bị ngập nước ven biển như Vịnh Hạ Long thuộc dạng nào?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><rect width="400" height="200" fill="#0284c7"/><path d="M40 200 L70 80 L100 200 M180 200 L220 50 L260 200 M310 200 L340 100 L370 200" fill="#334155"/><text x="200" y="170" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Karst ngập biển (Hạ Long)</text></svg>`,
+        options: [
+          "Karst địa hình tàn dư bị biển tiến chìm ngập",
+          "Châu thổ sông bồi tụ",
+          "Bãi biển mài mòn sóng",
+          "Đầm phá ven biển"
+        ],
+        correct: 0,
+        explanation: "Vịnh Hạ Long là di sản Karst nhiệt đới ẩm trải qua giai đoạn tàn dư, sau đó chịu ảnh hưởng của các đợt biển tiến thời kỳ Băng hà tan khiến cánh đồng và tháp Karst bị chìm ngập trong nước biển."
+      },
+      {
+        id: 39,
+        title: "Hình ảnh hồ trũng nhỏ hình cung được tạo thành do khối núi lửa sụt nổ hơi nước magma (Maar) là dạng gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M0 160 L120 160 L160 190 L240 190 L280 160 L400 160 L400 200 L0 200 Z" fill="#475569"/><ellipse cx="200" cy="175" rx="60" ry="10" fill="#38bdf8"/><text x="200" y="110" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Hồ Sụt Nổ Maar</text></svg>`,
+        options: [
+          "Hồ sụt nổ Maar (Volcanic Maar)",
+          "Hồ móng ngựa sông",
+          "Phễu Karst",
+          "Băng đấu"
+        ],
+        correct: 0,
+        explanation: "Maar là phễu núi lửa nông được tạo ra bởi những vụ phun nổ hơi nước dữ dội khi magma tiếp xúc với nước ngầm, sau này tích nước mưa thành hồ tròn."
+      },
+      {
+        id: 40,
+        title: "Dạng địa hình kết cấu sườn dốc đối xứng nằm giữa hai thung lũng sông khi trục nếp uốn thẳng đứng là gì?",
+        svg: `<svg viewBox="0 0 400 200" class="w-full h-full"><path d="M60 180 L200 40 L340 180 Z" fill="#334155" stroke="#94a3b8" stroke-width="3"/><line x1="200" y1="40" x2="200" y2="180" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/><text x="200" y="120" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">Sườn núi đối xứng (Nếp uốn đứng)</text></svg>`,
+        options: [
+          "Thung lũng địa chất đối xứng (Trùng trục nếp uốn đứng)",
+          "Nếp uốn Cuesta bất đối xứng",
+          "Vách đứt gãy",
+          "Bậc thềm đứt gãy"
+        ],
+        correct: 0,
+        explanation: "Khi thung lũng sông phát triển trùng khớp với trục của nếp uốn đứng hoặc khối địa chất đối xứng, trắc diện ngang thung lũng hai bên bờ sẽ phát triển đối xứng hoàn hảo."
+      }
+    ];
+
+    /* ==========================================================================
+       3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE MANAGEMENT)
+       ========================================================================== */
+    let appState = {
+      currentIndex: 0,
+      userAnswers: new Array(40).fill(null),
+      flagged: new Array(40).fill(false),
+      isSubmitted: false,
+      score: 0,
+      correctCount: 0,
+      secondsElapsed: 0,
+      timerInterval: null
+    };
+
+    // DOM Elements
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionGrid = document.getElementById('question-grid');
+
+    // Init App
+    window.addEventListener('DOMContentLoaded', () => {
+      initAuthListener();
+      checkSavedState();
+    });
+
+    /* ==========================================================================
+       4. ĐỒNG BỘ VÀ XỬ LÝ LƯU TIẾN ĐỘ (FIREBASE / LOCALSTORAGE)
+       ========================================================================== */
+    function initAuthListener() {
+      if (!useFirebase) return;
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        const btnLogin = document.getElementById('btn-login');
+        const userInfo = document.getElementById('user-info');
+        const userAvatar = document.getElementById('user-avatar');
+        const syncText = document.getElementById('sync-text');
+
+        if (user) {
+          btnLogin.classList.add('hidden');
+          userInfo.classList.remove('hidden');
+          userAvatar.src = user.photoURL || 'https://via.placeholder.com/32';
+          syncText.textContent = "Đồng bộ Google Account";
+          loadProgressFromFirebase();
+        } else {
+          btnLogin.classList.remove('hidden');
+          userInfo.classList.add('hidden');
+          syncText.textContent = "Lưu LocalStorage";
+        }
+      });
+    }
+
+    function loginWithGoogle() {
+      if (!useFirebase) {
+        alert("Chế độ dự phòng: Firebase chưa được cấu hình API Key. Hệ thống đang tự động sử dụng LocalStorage để lưu bài!");
+        return;
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(err => {
+        alert("Lỗi đăng nhập: " + err.message);
+      });
+    }
+
+    function logoutFirebase() {
+      if (auth) auth.signOut();
+    }
+
+    function saveProgress() {
+      const dataToSave = {
+        userAnswers: appState.userAnswers,
+        flagged: appState.flagged,
+        currentIndex: appState.currentIndex,
+        isSubmitted: appState.isSubmitted,
+        score: appState.score,
+        correctCount: appState.correctCount,
+        secondsElapsed: appState.secondsElapsed,
+        updatedAt: new Date().toISOString()
+      };
+
+      // 1. Always save to LocalStorage fallback
+      localStorage.setItem('geography_quiz_progress', JSON.stringify(dataToSave));
+
+      // 2. Save to Firestore if user logged in
+      if (useFirebase && currentUser) {
+        db.collection('quiz_progress').doc(currentUser.uid).set(dataToSave, { merge: true })
+          .catch(e => console.error("Firestore Save Error:", e));
+      }
+    }
+
+    function checkSavedState() {
+      const localData = localStorage.getItem('geography_quiz_progress');
+      if (localData) {
+        document.getElementById('btn-resume').classList.remove('hidden');
+      }
+    }
+
+    function loadProgressFromFirebase() {
+      if (!currentUser) return;
+      db.collection('quiz_progress').doc(currentUser.uid).get().then(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          localStorage.setItem('geography_quiz_progress', JSON.stringify(data));
+          document.getElementById('btn-resume').classList.remove('hidden');
+        }
+      });
+    }
+
+    /* ==========================================================================
+       5. LUỒNG ĐIỀU KHIỂN GIAO DIỆN & TIMER
+       ========================================================================== */
+    function startNewQuiz() {
+      appState = {
+        currentIndex: 0,
+        userAnswers: new Array(40).fill(null),
+        flagged: new Array(40).fill(false),
+        isSubmitted: false,
+        score: 0,
+        correctCount: 0,
+        secondsElapsed: 0,
+        timerInterval: null
+      };
+      saveProgress();
+      showQuizScreen();
+    }
+
+    function resumeQuiz() {
+      const localData = localStorage.getItem('geography_quiz_progress');
+      if (localData) {
+        const parsed = JSON.parse(localData);
+        appState.currentIndex = parsed.currentIndex || 0;
+        appState.userAnswers = parsed.userAnswers || new Array(40).fill(null);
+        appState.flagged = parsed.flagged || new Array(40).fill(false);
+        appState.isSubmitted = parsed.isSubmitted || false;
+        appState.score = parsed.score || 0;
+        appState.correctCount = parsed.correctCount || 0;
+        appState.secondsElapsed = parsed.secondsElapsed || 0;
+
+        if (appState.isSubmitted) {
+          renderResults();
+          showScreen(resultScreen);
+        } else {
+          showQuizScreen();
+        }
+      } else {
+        startNewQuiz();
+      }
+    }
+
+    function showQuizScreen() {
+      showScreen(quizScreen);
+      renderQuestionGrid();
+      loadQuestion(appState.currentIndex);
+      startTimer();
+    }
+
+    function showScreen(screen) {
+      welcomeScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      screen.classList.remove('hidden');
+    }
+
+    function startTimer() {
+      clearInterval(appState.timerInterval);
+      appState.timerInterval = setInterval(() => {
+        appState.secondsElapsed++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(appState.secondsElapsed / 60).toString().padStart(2, '0');
+      const secs = (appState.secondsElapsed % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = `${mins}:${secs}`;
+    }
+
+    /* ==========================================================================
+       6. HIỂN THỊ VÀ TƯƠNG TÁC CÂU HỎI
+       ========================================================================== */
+    function renderQuestionGrid() {
+      questionGrid.innerHTML = '';
+      let answeredCount = 0;
+
+      for (let i = 0; i < 40; i++) {
+        const isAnswered = appState.userAnswers[i] !== null;
+        const isFlagged = appState.flagged[i];
+        const isCurrent = i === appState.currentIndex;
+        if (isAnswered) answeredCount++;
+
+        let btnClass = "w-full aspect-square rounded-lg font-bold text-xs flex items-center justify-center transition relative border ";
+        
+        if (isCurrent) {
+          btnClass += "bg-blue-600 text-white border-blue-700 ring-2 ring-blue-400 ";
+        } else if (isFlagged) {
+          btnClass += "bg-amber-400 text-amber-950 border-amber-500 ";
+        } else if (isAnswered) {
+          btnClass += "bg-emerald-500 text-white border-emerald-600 ";
+        } else {
+          btnClass += "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 ";
+        }
+
+        const btn = document.createElement('button');
+        btn.className = btnClass;
+        btn.innerHTML = `
+          ${(i + 1).toString().padStart(2, '0')}
+          ${isFlagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-600 rounded-full"></span>' : ''}
+        `;
+        btn.onclick = () => jumpToQuestion(i);
+        questionGrid.appendChild(btn);
+      }
+
+      document.getElementById('answered-count').textContent = answeredCount;
+    }
+
+    function loadQuestion(index) {
+      appState.currentIndex = index;
+      const q = quizData[index];
+
+      document.getElementById('current-q-num').textContent = (index + 1).toString().padStart(2, '0');
+      document.getElementById('question-text').textContent = `Câu ${index + 1}: ${q.title}`;
+      document.getElementById('image-container').innerHTML = q.svg;
+
+      // Flag state update
+      const btnFlag = document.getElementById('btn-flag');
+      if (appState.flagged[index]) {
+        btnFlag.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition border flex items-center gap-1.5 border-amber-500 bg-amber-400 text-amber-950 shadow-sm";
+      } else {
+        btnFlag.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition border flex items-center gap-1.5 border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100";
+      }
+
+      // Options rendering
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = appState.userAnswers[index] === optIdx;
+        const optBtn = document.createElement('button');
+        
+        let optStyle = "w-full text-left p-3.5 rounded-xl border font-medium text-xs md:text-sm transition flex items-start gap-3 ";
+        if (isSelected) {
+          optStyle += "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm ring-1 ring-emerald-500";
+        } else {
+          optStyle += "bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700";
+        }
+
+        optBtn.className = optStyle;
+        optBtn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">${labels[optIdx]}</span>
+          <span class="pt-0.5">${optText}</span>
+        `;
+        optBtn.onclick = () => selectOption(optIdx);
+        optionsContainer.appendChild(optBtn);
+      });
+
+      // Prev/Next disable checks
+      document.getElementById('btn-prev').disabled = index === 0;
+      document.getElementById('btn-next').disabled = index === 39;
+      document.getElementById('btn-prev').style.opacity = index === 0 ? "0.5" : "1";
+      document.getElementById('btn-next').style.opacity = index === 39 ? "0.5" : "1";
+
+      renderQuestionGrid();
+      saveProgress();
+    }
+
+    function selectOption(optIndex) {
+      if (appState.isSubmitted) return;
+      appState.userAnswers[appState.currentIndex] = optIndex;
+      loadQuestion(appState.currentIndex);
+    }
+
+    function toggleFlag() {
+      appState.flagged[appState.currentIndex] = !appState.flagged[appState.currentIndex];
+      loadQuestion(appState.currentIndex);
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) loadQuestion(appState.currentIndex - 1);
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < 39) loadQuestion(appState.currentIndex + 1);
+    }
+
+    function jumpToQuestion(index) {
+      loadQuestion(index);
+    }
+
+    /* ==========================================================================
+       7. XÁC NHẬN NỘP BÀI VÀ CHẤM ĐIỂM KẾT QUẢ
+       ========================================================================== */
+    function confirmSubmit() {
+      const unanswered = appState.userAnswers.filter(a => a === null).length;
+      openModal(
+        "fa-solid fa-paper-plane text-emerald-600",
+        "Xác nhận Nộp bài",
+        unanswered > 0 ? `Bạn còn ${unanswered} câu hỏi chưa hoàn thành. Bạn có chắc chắn muốn nộp bài ngay?` : "Bạn đã hoàn thành 40/40 câu hỏi. Bạn có chắc chắn muốn nộp bài?",
+        "Nộp ngay",
+        () => submitQuiz()
+      );
+    }
+
+    function submitQuiz() {
+      closeModal();
+      clearInterval(appState.timerInterval);
+      appState.isSubmitted = true;
+
+      // Calculate score
+      let correct = 0;
+      quizData.forEach((q, idx) => {
+        if (appState.userAnswers[idx] === q.correct) correct++;
+      });
+
+      appState.correctCount = correct;
+      appState.score = Math.round((correct / 40) * 10 * 10) / 10;
+
+      saveProgress();
+      renderResults();
+      showScreen(resultScreen);
+    }
+
+    function renderResults() {
+      document.getElementById('score-text').textContent = appState.score.toFixed(1);
+      document.getElementById('correct-count-text').textContent = `${appState.correctCount}/40`;
+
+      const mins = Math.floor(appState.secondsElapsed / 60).toString().padStart(2, '0');
+      const secs = (appState.secondsElapsed % 60).toString().padStart(2, '0');
+      document.getElementById('time-taken-text').textContent = `${mins}:${secs}`;
+
+      const accuracy = Math.round((appState.correctCount / 40) * 100);
+      document.getElementById('accuracy-text').textContent = `${accuracy}%`;
+
+      // Psychological Feedback Generator
+      const feedbackEl = document.getElementById('psychology-feedback');
+      if (appState.score >= 8.5) {
+        feedbackEl.innerHTML = `<i class="fa-solid fa-award text-amber-500 mr-1"></i> <strong>Xuất sắc!</strong> Tư duy không gian và khả năng nhận diện hình thái địa chất của bạn ở mức rất cao. Hãy tiếp tục duy trì phương pháp ôn tập chủ động này!`;
+      } else if (appState.score >= 6.5) {
+        feedbackEl.innerHTML = `<i class="fa-solid fa-thumbs-up text-blue-500 mr-1"></i> <strong>Khá tốt!</strong> Bạn đã nắm vững các dạng địa hình chính (Karst, thung lũng sông). Hãy đọc kỹ phần giải thích bên dưới đối với các câu làm sai để củng cố các khái niệm khó hơn!`;
+      } else {
+        feedbackEl.innerHTML = `<i class="fa-solid fa-seedling text-emerald-500 mr-1"></i> <strong>Cố gắng lên!</strong> Kết quả cho thấy bạn cần củng cố lại mối quan hệ giữa Nội lực và Ngoại lực. Đừng lo lắng, việc xem kỹ giải thích từng câu bên dưới sẽ kích thích quá trình ghi nhớ tái tạo (Retrieval Practice)!`;
+      }
+
+      // Render 40 Detailed Review Cards
+      const reviewContainer = document.getElementById('review-container');
+      reviewContainer.innerHTML = '';
+
+      quizData.forEach((q, idx) => {
+        const userChoice = appState.userAnswers[idx];
+        const isCorrect = userChoice === q.correct;
+        const labels = ['A', 'B', 'C', 'D'];
+
+        const card = document.createElement('div');
+        card.className = `p-4 md:p-5 rounded-2xl border text-sm space-y-3 ${isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-red-50/50 border-red-200'}`;
+        
+        let optionsHtml = '';
+        q.options.forEach((optText, optIdx) => {
+          let optBadge = "bg-slate-100 text-slate-700 border-slate-200";
+          if (optIdx === q.correct) optBadge = "bg-emerald-600 text-white font-bold border-emerald-700";
+          else if (optIdx === userChoice && !isCorrect) optBadge = "bg-red-600 text-white font-bold border-red-700";
+
+          optionsHtml += `
+            <div class="p-2.5 rounded-xl border flex items-start gap-2.5 bg-white text-xs ${optIdx === q.correct ? 'ring-2 ring-emerald-500 border-emerald-500' : ''}">
+              <span class="w-5 h-5 rounded font-bold text-[11px] flex items-center justify-center shrink-0 ${optBadge}">${labels[optIdx]}</span>
+              <span class="${optIdx === q.correct ? 'font-bold text-emerald-900' : (optIdx === userChoice ? 'font-bold text-red-900' : 'text-slate-600')}">${optText}</span>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">Câu ${idx + 1}: ${q.title}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+              ${isCorrect ? '<i class="fa-solid fa-circle-check"></i> Đúng' : '<i class="fa-solid fa-circle-xmark"></i> Sai'}
+            </span>
+          </div>
+
+          <div class="w-full bg-slate-900 rounded-lg p-2 max-h-[160px] flex items-center justify-center overflow-hidden">
+            ${q.svg}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+            ${optionsHtml}
+          </div>
+
+          <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs leading-relaxed text-slate-700">
+            <span class="font-bold text-emerald-700"><i class="fa-solid fa-lightbulb"></i> Giải thích chi tiết & Cơ chế:</span> ${q.explanation}
+          </div>
+        `;
+        reviewContainer.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       8. MODAL CONFIRMATION & RESET/EXIT
+       ========================================================================== */
+    function openModal(iconClass, title, message, confirmText, onConfirm) {
+      document.getElementById('modal-icon').className = `w-12 h-12 rounded-full flex items-center justify-center mx-auto text-xl bg-slate-100 ${iconClass}`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      document.getElementById('modal-confirm').textContent = confirmText;
+      document.getElementById('modal-confirm').onclick = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      openModal(
+        "fa-solid fa-rotate-left text-red-500",
+        "Xác nhận Làm lại",
+        "Bạn có chắc chắn muốn xóa toàn bộ kết quả đã chọn và làm lại từ câu 01?",
+        "Làm lại",
+        () => {
+          closeModal();
+          startNewQuiz();
+        }
+      );
+    }
+
+    resetQuizState = startNewQuiz;
+
+    function confirmExit() {
+      openModal(
+        "fa-solid fa-house text-slate-700",
+        "Thoát phiên làm bài",
+        "Tiến độ làm bài của bạn đã được tự động lưu. Bạn có thể quay lại tiếp tục bất kỳ lúc nào!",
+        "Thoát ngay",
+        () => {
+          closeModal();
+          clearInterval(appState.timerInterval);
+          showScreen(welcomeScreen);
+          checkSavedState();
+        }
+      );
+    }
+  </script>
+</body>
+</html>
